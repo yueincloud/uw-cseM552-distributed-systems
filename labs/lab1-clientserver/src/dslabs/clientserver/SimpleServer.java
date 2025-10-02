@@ -3,6 +3,9 @@ package dslabs.clientserver;
 import dslabs.framework.Address;
 import dslabs.framework.Application;
 import dslabs.framework.Node;
+import dslabs.framework.Result;
+import dslabs.kvstore.KVStore;
+import dslabs.pingpong.PingApplication.Pong;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 
@@ -15,6 +18,7 @@ import lombok.ToString;
 @EqualsAndHashCode(callSuper = true)
 class SimpleServer extends Node {
   // Your code here...
+  private final Application app;
 
   /* -----------------------------------------------------------------------------------------------
    *  Construction and Initialization
@@ -23,6 +27,7 @@ class SimpleServer extends Node {
     super(address);
 
     // Your code here...
+    this.app = app;
   }
 
   @Override
@@ -35,5 +40,7 @@ class SimpleServer extends Node {
    * ---------------------------------------------------------------------------------------------*/
   private void handleRequest(Request m, Address sender) {
     // Your code here...
+    Result p = app.execute(m.command());
+    send(new Reply(p, m.sequenceNum()), sender);
   }
 }
