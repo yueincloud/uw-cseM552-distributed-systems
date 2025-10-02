@@ -1,5 +1,8 @@
 package dslabs.kvstore;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import dslabs.framework.Application;
 import dslabs.framework.Command;
 import dslabs.framework.Result;
@@ -57,22 +60,38 @@ public class KVStore implements Application {
   }
 
   // Your code here...
+  private final Map<String, String> data = new HashMap<>();
 
   @Override
   public KVStoreResult execute(Command command) {
     if (command instanceof Get) {
       Get g = (Get) command;
       // Your code here...
+      String value = this.data.get(g.key());
+      if (value != null) {
+        return new GetResult(value);
+      }
+      return new KeyNotFound();
     }
 
     if (command instanceof Put) {
       Put p = (Put) command;
       // Your code here...
+      this.data.put(p.key, p.value());
+      return new PutOk();
     }
 
     if (command instanceof Append) {
       Append a = (Append) command;
       // Your code here...
+      String value = this.data.get(a.key);
+      if (value != null) {
+        String newValue = value + a.value();
+        this.data.put(a.key(), newValue);
+        return new AppendResult(newValue);
+      }
+      this.data.put(a.key(), a.value());
+      return new AppendResult(a.value());
     }
 
     throw new IllegalArgumentException();
