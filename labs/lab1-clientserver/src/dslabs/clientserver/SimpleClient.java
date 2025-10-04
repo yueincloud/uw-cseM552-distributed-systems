@@ -1,7 +1,8 @@
 package dslabs.clientserver;
 
 import com.google.common.base.Objects;
-
+import dslabs.atmostonce.AMOCommand;
+import dslabs.atmostonce.AMOResult;
 import dslabs.framework.Address;
 import dslabs.framework.Client;
 import dslabs.framework.Command;
@@ -10,7 +11,7 @@ import dslabs.framework.Result;
 import dslabs.kvstore.KVStore.Append;
 import dslabs.kvstore.KVStore.Get;
 import dslabs.kvstore.KVStore.Put;
-import dslabs.pingpong.PingApplication.Ping;
+import java.util.UUID;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 
@@ -25,9 +26,11 @@ class SimpleClient extends Node implements Client {
   private final Address serverAddress;
 
   // Your code here...
+  private final String clientId = UUID.randomUUID().toString();
+
   private int sequenceNum = 0;
-  private Command command;
-  private Result result;
+  private AMOCommand command;
+  private AMOResult result;
 
   /* -----------------------------------------------------------------------------------------------
    *  Construction and Initialization
@@ -52,9 +55,10 @@ class SimpleClient extends Node implements Client {
       throw new IllegalArgumentException();
     }
     this.sequenceNum = this.sequenceNum + 1;
-    this.command = command;
+    this.command = new AMOCommand(command, sequenceNum, this.clientId);
     this.result = null;
-    send(new Request(command, this.sequenceNum), serverAddress);
+
+    send(new Request(this.command), serverAddress);
     set(new ClientTimer(this.sequenceNum), ClientTimer.CLIENT_RETRY_MILLIS);
   }
 
@@ -73,7 +77,7 @@ class SimpleClient extends Node implements Client {
     while (result == null) {
       wait();
     }
-    return result;
+    return result.result();
   }
 
   /* -----------------------------------------------------------------------------------------------
@@ -81,7 +85,7 @@ class SimpleClient extends Node implements Client {
    * ---------------------------------------------------------------------------------------------*/
   private synchronized void handleReply(Reply m, Address sender) {
     // Your code here...
-    if (Objects.equal(this.sequenceNum, m.sequenceNum()) && result == null) {
+    if (Objects.equal(this.sequenceNum, m.result().sequenceNum()) && result == null) {
       result = m.result();
       notify();
     }
@@ -93,7 +97,7 @@ class SimpleClient extends Node implements Client {
   private synchronized void onClientTimer(ClientTimer t) {
     // Your code here...
     if (Objects.equal(this.sequenceNum, t.sequenceNum()) && result == null) {
-      send(new Request(this.command, this.sequenceNum), serverAddress);
+      send(new Request(this.command), serverAddress);
       set(t, ClientTimer.CLIENT_RETRY_MILLIS);
     }
   }

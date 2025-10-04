@@ -1,11 +1,10 @@
 package dslabs.clientserver;
 
+import dslabs.atmostonce.AMOApplication;
+import dslabs.atmostonce.AMOResult;
 import dslabs.framework.Address;
 import dslabs.framework.Application;
 import dslabs.framework.Node;
-import dslabs.framework.Result;
-import dslabs.kvstore.KVStore;
-import dslabs.pingpong.PingApplication.Pong;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 
@@ -27,7 +26,7 @@ class SimpleServer extends Node {
     super(address);
 
     // Your code here...
-    this.app = app;
+    this.app = new AMOApplication<>(app);
   }
 
   @Override
@@ -40,7 +39,7 @@ class SimpleServer extends Node {
    * ---------------------------------------------------------------------------------------------*/
   private void handleRequest(Request m, Address sender) {
     // Your code here...
-    Result p = app.execute(m.command());
-    send(new Reply(p, m.sequenceNum()), sender);
+    AMOResult p = (AMOResult) app.execute(m.command());
+    send(new Reply(p), sender);
   }
 }

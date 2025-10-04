@@ -1,11 +1,10 @@
 package dslabs.kvstore;
 
-import java.util.HashMap;
-import java.util.Map;
-
 import dslabs.framework.Application;
 import dslabs.framework.Command;
 import dslabs.framework.Result;
+import java.util.HashMap;
+import java.util.Map;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NonNull;
