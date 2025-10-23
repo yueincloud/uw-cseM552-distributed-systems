@@ -210,7 +210,10 @@ class PBServer extends Node {
       //     String.format(
       //         "[%s]retry forward to backup[%s]: %d",
       //         address().toString(), currentView.backup().toString(), inflightOp.sequenceNum()));
-      send(new Forward(inflightOp, currentView.viewNum()), currentView.backup());
+      if (!this.stateTransferring) {
+        send(new Forward(inflightOp, currentView.viewNum()), currentView.backup());
+      }
+
       set(t, ForwardRetryTimer.FORWARD_RETRY_MILLIS);
     }
   }
