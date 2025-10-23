@@ -1,5 +1,9 @@
 package dslabs.primarybackup;
 
+import dslabs.atmostonce.AMOApplication;
+import dslabs.atmostonce.AMOCommand;
+import dslabs.atmostonce.AMOResult;
+import dslabs.framework.Application;
 import dslabs.framework.Message;
 import lombok.Data;
 
@@ -25,11 +29,39 @@ class ViewReply implements Message {
 @Data
 class Request implements Message {
   // Your code here...
+  private final AMOCommand command;
+  private final int viewNum;
 }
 
 @Data
 class Reply implements Message {
   // Your code here...
+  private final AMOResult result;
 }
 
 // Your code here...
+@Data
+class Forward implements Message {
+  private final AMOCommand command;
+  private final int viewNum;
+}
+
+@Data
+class ForwardAck implements Message {
+  private final AMOCommand command;
+  private final int viewNum;
+}
+
+@Data
+class StateTransfer implements Message {
+  private final AMOApplication<Application> application;
+  private final int viewNum;
+}
+
+@Data
+class StateTransferAck implements Message {
+  private final int viewNum;
+}
+
+@Data
+class ErrWrongServer implements Message {}
